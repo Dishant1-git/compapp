@@ -1,12 +1,40 @@
 import "server-only";
 import { connectDB } from "@/lib/db/mongoose";
-import { CompanionProfile } from "@/lib/db/models/companion-profile";
+import { Connection, pairKey } from "@/lib/db/models/companion-connection";
+import { CompanionProfile, type CompanionProfileDoc } from "@/lib/db/models/companion-profile";
 import { User } from "@/lib/db/models/user";
 import { ID_RE } from "@/lib/form-utils";
 import { firstName } from "@/lib/trips/format";
 import { DEFAULT_DISTANCE_KM, ageFrom } from "./constants";
-import { imageUrl, type CompanionDraft, type NearbyProfile, type SelfieStatus } from "./types";
+import { imageUrl, type CompanionDraft, type NearbyProfile, type PublicProfile, type SelfieStatus } from "./types";
 import { isFrontend, remoteCall } from "@/lib/remote";
+
+/** What other people see of a saved profile: first name and age, never the birth date. */
+export function toPublicProfile(p: CompanionProfileDoc, name: string): PublicProfile {
+  return {
+    name: firstName(name),
+    age: p.birthDate ? ageFrom(p.birthDate) : null,
+    verified: p.selfie?.status === "verified",
+    heightCm: p.heightCm ?? null,
+    bodyType: p.bodyType ?? null,
+    city: p.location?.city ?? "",
+    gender: p.gender ?? null,
+    sexuality: p.showSexuality ? p.sexuality : [],
+    showSexuality: p.showSexuality,
+    hobbies: p.hobbies,
+    drinking: p.drinking ?? null,
+    smoking: p.smoking ?? null,
+    photos: p.photos.map((id) => ({ id: String(id), url: imageUrl(String(id)) })),
+  };
+}
+
+/** Everyone the user already has a connection with, in any state: they don't show up in Discover again. */
+async function connectedUserIds(userId: string) {
+  const connections = await Connection.find({ $or: [{ from: userId }, { to: userId }] })
+    .select("from to")
+    .lean();
+  return connections.map((c) => (String(c.from) === userId ? c.to : c.from));
+}
 
 export type CompanionAccount = {
   name: string;
@@ -118,9 +146,11 @@ export async function getNearbyProfiles(userId: string): Promise<Nearby | null> 
   const maxDistanceKm = me.maxDistanceKm ?? DEFAULT_DISTANCE_KM;
   const inMyCity = { "location.city": new RegExp(`^${escapeRegex(city)}$`, "i") };
 
+  // Leave out themselves and anyone they've already requested, matched, declined or blocked.
+  const hidden = [userId, ...(await connectedUserIds(userId))];
   const found = await CompanionProfile.find({
     ...VISIBLE,
-    user: { $ne: userId },
+    user: { $nin: hidden },
     ...(here
       ? {
           $or: [
@@ -140,20 +170,8 @@ export async function getNearbyProfiles(userId: string): Promise<Nearby | null> 
     .map((p): NearbyProfile => {
       const there = p.location?.point?.coordinates;
       return {
+        ...toPublicProfile(p, names.get(String(p.user))!),
         id: String(p._id),
-        name: firstName(names.get(String(p.user))!),
-        age: p.birthDate ? ageFrom(p.birthDate) : null,
-        verified: true,
-        heightCm: p.heightCm ?? null,
-        bodyType: p.bodyType ?? null,
-        city: p.location?.city ?? "",
-        gender: p.gender ?? null,
-        sexuality: p.showSexuality ? p.sexuality : [],
-        showSexuality: p.showSexuality,
-        hobbies: p.hobbies,
-        drinking: p.drinking ?? null,
-        smoking: p.smoking ?? null,
-        photos: p.photos.map((id) => ({ id: String(id), url: imageUrl(String(id)) })),
         distanceKm: here && there ? Math.round(kmBetween(here, there)) : null,
       };
     })
@@ -164,18 +182,45 @@ export async function getNearbyProfiles(userId: string): Promise<Nearby | null> 
   return { city, maxDistanceKm, sharedLocation: !!here, profiles };
 }
 
-/** Who a request is for, as shown on the subscription page. Null if that profile isn't visible. */
-export async function getRequestTarget(
-  viewerId: string,
-  profileId: string,
-): Promise<{ name: string; photoUrl: string | null } | null> {
-  if (isFrontend()) return remoteCall("companion/queries.getRequestTarget", [viewerId, profileId]);
+export type RequestPage = {
+  name: string;
+  photoUrl: string | null;
+  /** Until when the viewer can send requests (ISO date), or null if they need a plan. */
+  subscribedUntil: string | null;
+  /** Set if these two already have a connection: no second request is possible. */
+  existing: { id: string; status: "pending" | "accepted" | "declined"; sentByMe: boolean } | null;
+};
+
+/**
+ * Everything the "send a request" page needs. Null if either profile isn't live,
+ * or if one of them has blocked the other (which looks the same, on purpose).
+ */
+export async function getRequestPage(viewerId: string, profileId: string): Promise<RequestPage | null> {
+  if (isFrontend()) return remoteCall("companion/queries.getRequestPage", [viewerId, profileId]);
   if (!ID_RE.test(profileId)) return null;
   await connectDB();
-  const profile = await CompanionProfile.findOne({ _id: profileId, user: { $ne: viewerId }, ...VISIBLE })
-    .select("user photos")
-    .lean();
-  const user = profile && (await User.findOne({ _id: profile.user, status: "active" }).select("name").lean());
-  if (!profile || !user) return null;
-  return { name: firstName(user.name), photoUrl: profile.photos[0] ? imageUrl(String(profile.photos[0])) : null };
+  const [me, profile] = await Promise.all([
+    CompanionProfile.findOne({ user: viewerId, ...VISIBLE }).select("subscription").lean(),
+    CompanionProfile.findOne({ _id: profileId, user: { $ne: viewerId }, ...VISIBLE }).select("user photos").lean(),
+  ]);
+  if (!me || !profile) return null;
+  const [user, connection] = await Promise.all([
+    User.findOne({ _id: profile.user, status: "active" }).select("name").lean(),
+    Connection.findOne({ pair: pairKey(viewerId, String(profile.user)) }).select("status from").lean(),
+  ]);
+  if (!user || connection?.status === "blocked") return null;
+
+  const until = me.subscription?.until;
+  return {
+    name: firstName(user.name),
+    photoUrl: profile.photos[0] ? imageUrl(String(profile.photos[0])) : null,
+    subscribedUntil: until && until > new Date() ? until.toISOString() : null,
+    existing: connection
+      ? {
+          id: String(connection._id),
+          status: connection.status as "pending" | "accepted" | "declined",
+          sentByMe: String(connection.from) === viewerId,
+        }
+      : null,
+  };
 }

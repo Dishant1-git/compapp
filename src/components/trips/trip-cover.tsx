@@ -2,14 +2,15 @@ import { cn } from "@/lib/utils";
 
 /**
  * A designed cover for a trip until trips have photos: the destination set
- * large over faint map contours, on one of the Terra colours. Colour and
+ * large over faint map contours, on one of the Sky & Sunset colours. Colour and
  * contour angle come from the destination name, so a place always looks the same.
  */
 const TONES = [
-  { bg: "bg-[#17251f]", text: "text-[#fffdf7]", line: "#d9a441" }, // forest
-  { bg: "bg-[#d66a3d]", text: "text-[#17251f]", line: "#17251f" }, // burnt orange
-  { bg: "bg-[#d9a441]", text: "text-[#17251f]", line: "#17251f" }, // ochre
-  { bg: "bg-[#52635a]", text: "text-[#fffdf7]", line: "#f3f0e7" }, // sage
+  { bg: "bg-[#0b3954]", text: "text-white", line: "#ffc145" }, // deep ocean
+  { bg: "bg-[#ff7a45]", text: "text-[#0b3954]", line: "#0b3954" }, // sunset
+  { bg: "bg-[#38bdf8]", text: "text-[#0b3954]", line: "#0b3954" }, // open sky
+  { bg: "bg-[#ffc145]", text: "text-[#0b3954]", line: "#0b3954" }, // golden hour
+  { bg: "bg-[#0e7490]", text: "text-white", line: "#eef6fb" }, // lagoon
 ] as const;
 
 function hash(text: string) {

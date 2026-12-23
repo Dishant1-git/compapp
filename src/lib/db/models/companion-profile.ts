@@ -57,6 +57,12 @@ const companionProfileSchema = new Schema(
       reviewedAt: Date,
       note: String,
     },
+
+    // A paid plan (see COMPANION_PLANS) lets them send requests until `until`.
+    subscription: {
+      plan: String,
+      until: Date,
+    },
   },
   { timestamps: true },
 );

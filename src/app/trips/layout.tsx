@@ -19,12 +19,16 @@ export default async function TripsLayout({ children }: LayoutProps<"/trips">) {
   const user = await requireUser("/trips");
 
   return (
-    <Theme world="trips">
-      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+    <Theme world="trips" className="sky-glow">
+      {/* A thin sunrise line across the top: sky into golden hour into sunset. */}
+      <div aria-hidden className="h-1 bg-gradient-to-r from-trips-sky via-trips-accent-2 to-trips-accent" />
+      <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/65">
         <Container className="flex h-16 items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <Logo />
-            <span className="eyebrow hidden border-l pl-3 text-highlight-ink sm:inline">Stranger Trips</span>
+            <span className="eyebrow hidden items-center gap-2 border-l pl-3 text-highlight-ink sm:inline-flex">
+              <span aria-hidden>✈</span> Stranger Trips
+            </span>
           </div>
 
           <TripsDesktopNav />

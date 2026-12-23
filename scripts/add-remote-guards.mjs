@@ -20,6 +20,7 @@ const QUERIES = [
   "agency/queries",
   "admin/queries",
   "companion/queries",
+  "companion/connections",
   "payments/credits",
   "notifications",
 ];
@@ -30,6 +31,7 @@ const ACTIONS = [
   "agency/actions",
   "admin/actions",
   "companion/actions",
+  "companion/connection-actions",
   "payments/actions",
   "notification-actions",
 ];

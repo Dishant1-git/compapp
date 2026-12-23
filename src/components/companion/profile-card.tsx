@@ -50,7 +50,7 @@ export function ProfileCard({ profile, distanceKm }: { profile: PublicProfile; d
           {!profile.photos.length && <div className="aspect-[4/5] w-full bg-muted" />}
         </div>
 
-        {/* Plum, not black, so the photo melts into the card. */}
+        {/* Fades into the card colour, so the photo melts into it. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-card via-card/60 to-transparent px-6 pt-28 pb-6">
           <p className="flex items-baseline gap-3 font-display text-5xl leading-none font-medium">
             {firstName}

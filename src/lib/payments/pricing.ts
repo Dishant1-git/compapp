@@ -55,6 +55,10 @@ export const COMPANION_PLANS = [
   { id: "6-months", months: 6, price: 1199, popular: false },
 ] as const satisfies readonly { id: string; months: number; price: number; popular: boolean }[];
 
+export function companionPlan(id: string) {
+  return COMPANION_PLANS.find((p) => p.id === id);
+}
+
 // ─── Traveller seat fee ──────────────────────────────────────────────────────
 
 /** Platform fee to reserve one seat. The trip price itself is paid to the agency. */

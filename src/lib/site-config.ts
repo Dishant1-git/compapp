@@ -52,7 +52,7 @@ export const siteConfig = {
       features: [
         "Verified profiles",
         "Match by interests and location",
-        "Safe in-app chat",
+        "Chat only after they say yes",
       ],
     },
   ] as Platform[],

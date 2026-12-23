@@ -7,6 +7,8 @@ import * as agencyQueries from "@/lib/agency/queries";
 import * as account from "@/lib/auth/account";
 import * as authActions from "@/lib/auth/actions";
 import * as companionActions from "@/lib/companion/actions";
+import * as connectionActions from "@/lib/companion/connection-actions";
+import * as connections from "@/lib/companion/connections";
 import * as companionQueries from "@/lib/companion/queries";
 import * as notificationActions from "@/lib/notification-actions";
 import * as notifications from "@/lib/notifications";
@@ -37,6 +39,8 @@ const modules: Record<string, Record<string, unknown>> = {
   "admin/actions": adminActions,
   "companion/queries": companionQueries,
   "companion/actions": companionActions,
+  "companion/connections": connections,
+  "companion/connection-actions": connectionActions,
   "payments/credits": credits,
   "payments/actions": paymentActions,
   notifications,

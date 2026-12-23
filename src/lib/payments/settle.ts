@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db/mongoose";
 import { Agency } from "@/lib/db/models/agency";
 import { AgencyPlan } from "@/lib/db/models/agency-plan";
 import { Booking } from "@/lib/db/models/booking";
+import { CompanionProfile } from "@/lib/db/models/companion-profile";
 import { Payment, type PaymentDoc } from "@/lib/db/models/payment";
 import { Trip } from "@/lib/db/models/trip";
 import { User } from "@/lib/db/models/user";
@@ -11,7 +12,7 @@ import { notify } from "@/lib/notifications";
 import { postSystemMessage } from "@/lib/trips/chat";
 import { firstName, formatPrice } from "@/lib/trips/format";
 import { seatsTaken } from "@/lib/trips/seats";
-import { agencyPlan } from "./pricing";
+import { agencyPlan, companionPlan } from "./pricing";
 import { refundPayment } from "./razorpay";
 
 type PaymentRecord = HydratedDocument<PaymentDoc>;
@@ -41,7 +42,12 @@ export async function settlePayment(orderId: string, paymentId: string): Promise
   }
 
   try {
-    const problem = payment.purpose === "agency_plan" ? await grantPlan(payment) : await bookSeats(payment);
+    const problem =
+      payment.purpose === "agency_plan"
+        ? await grantPlan(payment)
+        : payment.purpose === "companion_plan"
+          ? await grantCompanionPlan(payment)
+          : await bookSeats(payment);
     if (!problem) return { ok: true, href: payment.returnTo };
 
     // Paid, but there was nothing left to sell: give the money straight back.
@@ -76,6 +82,29 @@ async function grantPlan(payment: PaymentRecord) {
     title: `${plan.name} plan active`,
     body: `You can publish ${plan.trips} trip${plan.trips === 1 ? "" : "s"}.`,
     href: "/agency/billing",
+  });
+  return null;
+}
+
+/**
+ * Start (or extend) a Companion subscription. Time left on a current plan is
+ * kept: the new months are added after it. Returns a reason if it can't be granted.
+ */
+async function grantCompanionPlan(payment: PaymentRecord) {
+  const plan = companionPlan(payment.plan ?? "");
+  const profile = await CompanionProfile.findOne({ user: payment.user }).select("subscription").lean();
+  if (!plan || !profile) return "This plan is no longer available.";
+
+  const now = new Date();
+  const current = profile.subscription?.until;
+  const until = new Date(current && current > now ? current : now);
+  until.setUTCMonth(until.getUTCMonth() + plan.months);
+
+  await CompanionProfile.updateOne({ _id: profile._id }, { subscription: { plan: plan.id, until } });
+  await notify(payment.user, {
+    title: "Companion subscription active",
+    body: `You can send requests until ${until.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.`,
+    href: "/companion/discover",
   });
   return null;
 }

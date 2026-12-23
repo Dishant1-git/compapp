@@ -4,9 +4,9 @@
  * Design tokens.
  *
  * 1. Palettes: the raw colours of each world.
- *      --brand-*      Midnight Luxury · landing page and sign-in
- *      --trips-*      Terra / Expedition · Stranger Trips
- *      --companion-*  Velvet Social · Companion
+ *      --brand-*      Twilight · landing page and sign-in (dusk sky, sunset, rose)
+ *      --trips-*      Sky & Sunset · Stranger Trips (open sky, ocean, golden hour)
+ *      --companion-*  Rosé · Companion (blush, rose and wine)
  * 2. Semantic tokens (--background, --primary, --highlight, …): what every
  *    component uses. A world maps them from its palette under
  *    [data-theme="brand" | "trips" | "companion"], set on its layout by
@@ -15,38 +15,42 @@
  *    dark mode.
  *
  * Change a colour here and it changes everywhere; components never hard-code
- * palette colours.
+ * palette colours. Text colours are checked against WCAG AA.
  */
 :root {
-  /* Midnight Luxury */
-  --brand-bg: #08090d;
-  --brand-surface: #11131a;
-  --brand-text: #f5f3ee;
-  --brand-muted: #8d909a;
-  --brand-accent: #c8a96b;
-  --brand-accent-light: #e6d2a3;
-  --brand-border: #242631;
+  /* Twilight: the hour between a trip and a date. */
+  --brand-bg: #0e0b1f;
+  --brand-surface: #17132e;
+  --brand-text: #f8f5ff;
+  --brand-muted: #a7a2c4;
+  --brand-accent: #ff8a65; /* sunset coral */
+  --brand-accent-light: #ffc1a6;
+  --brand-rose: #ff6f9c;
+  --brand-sky: #7cc6ff;
+  --brand-border: #2a2547;
 
-  /* Terra / Expedition */
-  --trips-bg: #f3f0e7;
-  --trips-surface: #fffdf7;
-  --trips-primary: #17251f;
-  --trips-secondary: #52635a;
-  --trips-accent: #d66a3d;
-  --trips-accent-ink: #a34620; /* burnt orange dark enough for small text (5.3:1) */
-  --trips-accent-2: #d9a441;
-  --trips-border: #d9d5c9;
+  /* Sky & Sunset */
+  --trips-bg: #eef6fb;
+  --trips-surface: #ffffff;
+  --trips-primary: #0b3954; /* deep ocean */
+  --trips-secondary: #4b6b80;
+  --trips-accent: #ff7a45; /* sunset orange */
+  --trips-accent-ink: #c2410c; /* sunset dark enough for small text (4.7:1) */
+  --trips-accent-2: #ffc145; /* golden hour */
+  --trips-sky: #38bdf8;
+  --trips-border: #cfe2ee;
 
-  /* Velvet Social */
-  --companion-bg: #130f18;
-  --companion-surface: #1e1725;
-  --companion-card: #261d2d;
-  --companion-text: #faf6f0;
-  --companion-muted: #aaa0ae;
-  --companion-accent: #d8a7b1;
-  --companion-accent-2: #b99ac7;
-  --companion-highlight: #f0cfa5;
-  --companion-border: #3a2e42;
+  /* Rosé */
+  --companion-bg: #fff4f6;
+  --companion-surface: #ffe8ee;
+  --companion-card: #ffffff;
+  --companion-text: #3a0d22; /* wine */
+  --companion-muted: #85566a;
+  --companion-accent: #d81b60; /* rose */
+  --companion-accent-2: #ff8fab; /* blush */
+  --companion-highlight: #c2185b;
+  --companion-highlight-ink: #ad1457;
+  --companion-border: #f6d3dd;
 
   /* Console: neutral semantic tokens for admin, agency and shared pages. */
   --background: #ffffff;
@@ -113,18 +117,18 @@
   --card-foreground: var(--brand-text);
   --primary: var(--brand-text);
   --primary-foreground: var(--brand-bg);
-  --secondary: #1a1c24;
+  --secondary: #1f1a3d;
   --secondary-foreground: var(--brand-text);
   --muted: var(--brand-surface);
   --muted-foreground: var(--brand-muted);
-  --accent: #1c1e27;
+  --accent: #241e46;
   --accent-foreground: var(--brand-text);
   --highlight: var(--brand-accent);
   --highlight-foreground: var(--brand-bg);
   --highlight-ink: var(--brand-accent-light);
   --destructive: #f08a7e;
   --border: var(--brand-border);
-  --input: #30333f;
+  --input: #3a3460;
   --ring: var(--brand-accent);
   --font-heading: var(--font-playfair);
   --font-body: var(--font-manrope);
@@ -138,21 +142,21 @@
   --foreground: var(--trips-primary);
   --card: var(--trips-surface);
   --card-foreground: var(--trips-primary);
-  /* Forest buttons: white on burnt orange is only 3.5:1, so orange is the accent. */
+  /* Ocean buttons: white on sunset orange is too faint, so orange is the accent. */
   --primary: var(--trips-primary);
   --primary-foreground: var(--trips-surface);
-  --secondary: #e9e4d6;
+  --secondary: #dceef8;
   --secondary-foreground: var(--trips-primary);
-  --muted: #ebe6d9;
+  --muted: #e3f0f8;
   --muted-foreground: var(--trips-secondary);
-  --accent: #e3dccb;
+  --accent: #d3e8f5;
   --accent-foreground: var(--trips-primary);
   --highlight: var(--trips-accent);
   --highlight-foreground: var(--trips-primary);
   --highlight-ink: var(--trips-accent-ink);
   --destructive: #b3261e;
   --border: var(--trips-border);
-  --input: #cbc5b5;
+  --input: #b9d3e3;
   --ring: var(--trips-accent);
   --font-heading: var(--font-dm-serif);
   --font-body: var(--font-dm-sans);
@@ -161,25 +165,26 @@
 }
 
 [data-theme="companion"] {
-  color-scheme: dark;
+  color-scheme: light;
   --background: var(--companion-bg);
   --foreground: var(--companion-text);
   --card: var(--companion-card);
   --card-foreground: var(--companion-text);
+  /* White on rose is 4.9:1. */
   --primary: var(--companion-accent);
-  --primary-foreground: var(--companion-bg);
+  --primary-foreground: #ffffff;
   --secondary: var(--companion-surface);
   --secondary-foreground: var(--companion-text);
   --muted: var(--companion-surface);
   --muted-foreground: var(--companion-muted);
-  --accent: #33283b;
+  --accent: #ffdbe5;
   --accent-foreground: var(--companion-text);
   --highlight: var(--companion-highlight);
-  --highlight-foreground: var(--companion-bg);
-  --highlight-ink: var(--companion-highlight);
-  --destructive: #f19a9a;
+  --highlight-foreground: #ffffff;
+  --highlight-ink: var(--companion-highlight-ink);
+  --destructive: #b3261e;
   --border: var(--companion-border);
-  --input: #4a3c53;
+  --input: #efb9c9;
   --ring: var(--companion-accent);
   --font-heading: var(--font-cormorant);
   --font-body: var(--font-jakarta);
@@ -226,6 +231,12 @@ body:has([data-theme="companion"]) {
   --color-companion-accent: var(--companion-accent);
   --color-companion-accent-2: var(--companion-accent-2);
   --color-companion-highlight: var(--companion-highlight);
+  --color-companion-wine: var(--companion-text);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-rose: var(--brand-rose);
+  --color-brand-sky: var(--brand-sky);
+  --color-trips-sky: var(--trips-sky);
+  --color-trips-primary: var(--trips-primary);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 0.25rem);
@@ -326,12 +337,61 @@ body:has([data-theme="companion"]) {
     letter-spacing: 0.18em;
     text-transform: uppercase;
   }
+
+  /* Gradient words: blue sky into sunset for travel, rose into blush for love. */
+  .text-travel {
+    background: linear-gradient(100deg, var(--brand-sky), var(--brand-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-love {
+    background: linear-gradient(100deg, var(--brand-rose), var(--brand-accent-light));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Page backdrops: a morning sky with a low sun, or a warm rosy glow. */
+  .sky-glow {
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, rgb(255 193 69 / 0.28), transparent 60%),
+      radial-gradient(70rem 40rem at 10% -20%, rgb(56 189 248 / 0.22), transparent 60%),
+      var(--background);
+  }
+  .love-glow {
+    background:
+      radial-gradient(50rem 30rem at 80% -10%, rgb(255 143 171 / 0.35), transparent 60%),
+      radial-gradient(40rem 30rem at 0% 10%, rgb(216 27 96 / 0.12), transparent 60%),
+      var(--background);
+  }
+
+  /* Hearts that drift up and fade, for Companion's quiet moments. */
+  .float-heart {
+    animation: float-heart 6s ease-in infinite;
+    animation-delay: var(--delay, 0ms);
+  }
+}
+
+@keyframes float-heart {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.8);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-9rem) scale(1.15) rotate(12deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   [data-reveal],
-  .drift {
+  .drift,
+  .float-heart {
     animation: none !important;
     opacity: 1 !important;
   }

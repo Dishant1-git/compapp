@@ -1,6 +1,6 @@
 # CompApp: Where We Are
 
-*Progress report, 29 October 2026. Written for anyone, no technical knowledge needed.*
+*Progress report, updated 23 December 2026. Written for anyone, no technical knowledge needed.*
 
 ---
 
@@ -23,7 +23,7 @@ CompApp is one website with **two services** under one account:
 | Admin (owner's control room) | ✅ Finished |
 | Companion: creating a profile | ✅ Finished |
 | Companion: browsing people nearby | ✅ Finished |
-| Companion: sending requests, paying, chatting | ⏳ Not built yet |
+| Companion: subscribing, sending requests, accepting, one-to-one chat, blocking | ✅ Finished (December 2026) |
 | Going live on the internet | ⏳ Ready to do, but some accounts and keys must be set up first |
 
 ---
@@ -147,17 +147,34 @@ can stop and continue later:
 **Browsing people**
 - Verified members can see other verified profiles nearby and choose how far away to look.
 
-**Subscription screen**
-- Prices are on screen (₹499 for 2 months, ₹899 for 4 months, ₹1,199 for 6 months), but
-  **no payment is taken yet**. Choosing a plan only shows a message saying payments are not
-  open yet.
+**Subscription**
+- To send requests, a member buys a plan: ₹499 for 2 months, ₹899 for 4 months or ₹1,199
+  for 6 months. They pay online through Razorpay. If they buy again, the new months are added
+  on top of any time still left. Plans don't renew by themselves.
+
+**Requests: asking permission to chat**
+- "Ask to chat" sends a request with an optional short hello (up to 200 characters).
+- The other person gets a notification. They see who it is, the hello and the full profile,
+  then choose **Accept** or **Not now**. **Nobody can send a message until they accept.**
+- A "Not now" is quiet: there is no notification, and the sender just sees "Not this time".
+  The sender can't ask the same person again.
+- Senders can take back a request that hasn't been answered yet.
+
+**One-to-one chat**
+- Once a request is accepted, both people get a private chat. It shows new messages within
+  a few seconds, a "new" dot in the chat list and a count on the Chats tab.
+
+**Blocking**
+- Either person can block the other, from a request or from the chat. A blocked person
+  vanishes from Discover, requests and chats for both people, and can't ask again.
 
 ### 6. Look and feel
 
 - Each section has its own style:
-  - the home page is dark and elegant (black and gold)
-  - Stranger Trips feels earthy (sand, green and orange)
-  - Companion feels warm (plum and rose)
+  - the home page is "Twilight": a deep night sky with sunset-coral and rose. Its opening
+    screen is split in two, travel on one side and love on the other.
+  - Stranger Trips feels like travelling: open sky blue, deep ocean and sunset orange
+  - Companion feels loving: blush pink, rose and wine, with small floating hearts
 - The website works on mobile phones and computers.
 - Colours are chosen so that text is easy to read, and animations switch off for people who
   turn them off on their device.
@@ -175,15 +192,12 @@ can stop and continue later:
 
 ## ⏳ Work still to do
 
-### Companion (biggest remaining piece)
+### Companion extras
 
 | Task | What it means |
 |---|---|
-| **Sending requests** | The "Request" button does not reach the other person yet. |
-| **Taking subscription payments** | Plans are shown but nobody can actually pay yet. |
-| **Accepting or declining requests** | The other person needs a way to say yes or no. |
-| **Messaging between two people** | Today chat exists only for trip groups, not one-to-one. |
-| **Blocking someone** | No way to block a person yet. |
+| Reporting a person | People can block someone, but can't yet report them to the admin. |
+| Instant chat | Like the trip chat, it checks for new messages every 4 seconds. |
 
 ### Stranger Trips extras
 
@@ -229,8 +243,7 @@ These are mostly accounts and settings to arrange, not programming work:
 
 1. **Finish the setup items** above (SMS, Razorpay, email, support address). Without them,
    real users cannot sign up by phone or pay.
-2. **Finish Companion**: requests, subscription payment, accept or decline, and one-to-one
-   chat.
+2. **Test a real Companion payment** in a browser with the Razorpay test keys.
 3. **Put the website online** and test it with a few real people.
 4. **Add the Trips extras** (invoices, real trip photos, email notifications) as the
    business needs them.

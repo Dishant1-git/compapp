@@ -11,7 +11,7 @@ import { Report } from "@/lib/db/models/report";
 import { TravelPlan } from "@/lib/db/models/travel-plan";
 import { Trip } from "@/lib/db/models/trip";
 import { User } from "@/lib/db/models/user";
-import { ID_DOC_TYPES, ageOn, agencyPlan, refundPercent, type AgeCheckStatus } from "@/lib/payments/pricing";
+import { ID_DOC_TYPES, ageOn, agencyPlan, companionPlan, refundPercent, type AgeCheckStatus } from "@/lib/payments/pricing";
 import { getProfile, type LeanTrip, type LeanUser } from "@/lib/trips/queries";
 import { isFrontend, remoteCall } from "@/lib/remote";
 
@@ -597,7 +597,9 @@ export async function listPayments(filters: { purpose?: string }) {
     what:
       p.purpose === "agency_plan"
         ? `${agencyPlan(p.plan ?? "")?.name ?? "Plan"} plan · ${p.agency?.name ?? "agency"}`
-        : `${p.draft?.seats ?? 1} seat${(p.draft?.seats ?? 1) === 1 ? "" : "s"} · ${p.trip?.title ?? "trip"}`,
+        : p.purpose === "companion_plan"
+          ? `Companion · ${companionPlan(p.plan ?? "")?.months ?? "?"} months`
+          : `${p.draft?.seats ?? 1} seat${(p.draft?.seats ?? 1) === 1 ? "" : "s"} · ${p.trip?.title ?? "trip"}`,
     amount: p.amount,
     refundedAmount: p.refundedAmount ?? 0,
     failedRefund: (p.refunds ?? []).filter((r) => r.status === "failed").reduce((sum, r) => sum + (r.amount ?? 0), 0),

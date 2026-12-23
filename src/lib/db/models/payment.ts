@@ -1,15 +1,15 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 
 /**
- * One attempt to pay through the gateway: an agency buying a plan, or a
- * traveller paying the seat fee. Created with the gateway order, then settled
+ * One attempt to pay through the gateway: an agency buying a plan, a
+ * traveller paying the seat fee, or a Companion member subscribing. Created with the gateway order, then settled
  * exactly once when the payment is confirmed (see src/lib/payments/settle.ts).
  * Amounts are in whole rupees.
  */
 const paymentSchema = new Schema(
   {
     user: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    purpose: { type: String, enum: ["agency_plan", "seat_fee"], required: true },
+    purpose: { type: String, enum: ["agency_plan", "seat_fee", "companion_plan"], required: true },
     amount: { type: Number, required: true, min: 1 },
     status: { type: String, enum: ["created", "paid", "refunded"], default: "created" },
     // "dev" payments are simulated: no Razorpay keys were set (development only).
@@ -20,7 +20,7 @@ const paymentSchema = new Schema(
     /** Where to send the payer once it's settled. */
     returnTo: { type: String, required: true },
 
-    // agency_plan
+    // agency_plan and companion_plan: which plan (AGENCY_PLANS or COMPANION_PLANS id).
     agency: { type: Schema.Types.ObjectId, ref: "Agency" },
     plan: { type: String },
 

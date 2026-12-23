@@ -49,17 +49,17 @@ export default async function TripsPage({ searchParams }: PageProps<"/trips">) {
           sizes="(min-width: 1280px) 1216px, 100vw"
           className="object-cover object-[50%_30%]"
         />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#17251f]/90 via-[#17251f]/55 to-[#17251f]/10 sm:bg-gradient-to-r sm:from-[#17251f]/85 sm:via-[#17251f]/45 sm:to-transparent" />
-        <div className="relative px-6 py-14 text-[#fffdf7] sm:px-12 sm:py-20 lg:py-24">
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-trips-primary/90 via-trips-primary/50 to-trips-sky/10 sm:bg-gradient-to-r sm:from-trips-primary/85 sm:via-trips-primary/40 sm:to-transparent" />
+        <div className="relative px-6 py-14 text-white sm:px-12 sm:py-20 lg:py-24">
           <p className="reveal eyebrow text-trips-accent-2">Stranger Trips · Group travel</p>
           <h1
             className="reveal mt-4 max-w-xl text-5xl leading-[0.95] tracking-tight sm:text-7xl"
             style={{ "--delay": "120ms" } as React.CSSProperties}
           >
-            Let&apos;s go <em>somewhere.</em>
+            Let&apos;s go <em className="text-trips-accent-2">somewhere.</em>
           </h1>
           <p
-            className="reveal mt-5 max-w-md leading-relaxed text-[#fffdf7]/80"
+            className="reveal mt-5 max-w-md leading-relaxed text-white/80"
             style={{ "--delay": "240ms" } as React.CSSProperties}
           >
             Pick a trip, see who&apos;s going, and leave with new friends.

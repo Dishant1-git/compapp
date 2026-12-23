@@ -20,8 +20,10 @@ import {
   GROUP_MIN_SIZE,
   ageOn,
   agencyPlan,
+  companionPlan,
   seatFee,
 } from "./pricing";
+import { CompanionProfile } from "@/lib/db/models/companion-profile";
 import { createOrder, gatewayMode, publicKeyId, validCheckoutSignature } from "./razorpay";
 import { settlePayment, type Settled } from "./settle";
 import { isFrontend, remoteAction } from "@/lib/remote";
@@ -108,6 +110,37 @@ export async function startPlanPurchase(planId: string): Promise<Checkout> {
     { ...viewer, phone: owner?.phone ?? undefined },
     { purpose: "agency_plan", amount: plan.price, returnTo: "/agency/billing?paid=1", agency: agency.id, plan: plan.id },
     `${plan.name} plan for ${agency.name}`,
+  );
+}
+
+// ─── Companion: subscribe to send requests ───────────────────────────────────
+
+/**
+ * Pay for a Companion plan. `profileId` is the person they were about to send a
+ * request to, so they land back on that request once it's paid.
+ */
+export async function startCompanionSubscription(planId: string, profileId?: string): Promise<Checkout> {
+  if (isFrontend()) return remoteAction("payments/actions.startCompanionSubscription", [planId, profileId]);
+  const viewer = await getCurrentUser();
+  if (!viewer) return fail(SIGNED_OUT);
+  const plan = companionPlan(String(planId));
+  if (!plan) return fail("Choose a plan.");
+
+  await connectDB();
+  const live = await CompanionProfile.exists({ user: viewer.id, status: "active", "selfie.status": "verified" });
+  if (!live) return fail("Finish your Companion profile before subscribing.");
+
+  const user = await User.findById(viewer.id).select("phone").lean();
+  const target = typeof profileId === "string" && ID_RE.test(profileId) ? profileId : "";
+  return openCheckout(
+    { ...viewer, phone: user?.phone ?? undefined },
+    {
+      purpose: "companion_plan",
+      amount: plan.price,
+      plan: plan.id,
+      returnTo: target ? `/companion/subscribe?to=${target}` : "/companion/discover",
+    },
+    `Companion · ${plan.months} months`,
   );
 }
 

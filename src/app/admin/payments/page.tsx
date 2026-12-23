@@ -10,14 +10,15 @@ export const metadata: Metadata = { title: "Payments" };
 export default async function AdminPaymentsPage({ searchParams }: PageProps<"/admin/payments">) {
   const params = await searchParams;
   const requested = one(params.purpose);
-  const purpose = requested === "agency_plan" || requested === "seat_fee" ? requested : undefined;
+  const purposes = ["agency_plan", "seat_fee", "companion_plan"];
+  const purpose = requested && purposes.includes(requested) ? requested : undefined;
   const { rows, paid, refunded } = await listPayments({ purpose });
 
   return (
     <>
       <AdminHeader
         title="Payments"
-        description="Money taken online: agency plans and traveller seat fees (newest first)."
+        description="Money taken online: agency plans, traveller seat fees and Companion subscriptions (newest first)."
       />
       <FilterTabs
         base="/admin/payments"
@@ -27,6 +28,7 @@ export default async function AdminPaymentsPage({ searchParams }: PageProps<"/ad
           { value: "", label: "All" },
           { value: "agency_plan", label: "Agency plans" },
           { value: "seat_fee", label: "Seat fees" },
+          { value: "companion_plan", label: "Companion" },
         ]}
       />
 

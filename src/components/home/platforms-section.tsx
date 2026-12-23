@@ -16,16 +16,18 @@ const worlds: Record<PlatformId, { image: string; mood: string; line: string; ti
     image: "/images/trips-desert-road.webp",
     mood: "Adventure",
     line: "Let's go somewhere.",
-    tint: "from-[#17251f]/90 via-[#17251f]/35 to-[#d66a3d]/10",
-    label: "text-trips-accent-2", // ochre: burnt orange is too dim over the photo
+    // Deep ocean at the bottom, a sunset glow at the top.
+    tint: "from-trips-primary/95 via-trips-primary/40 to-trips-accent/25",
+    label: "text-trips-accent-2", // golden hour reads best over the photo
     hover: "group-hover:scale-[1.06] group-hover:-translate-y-1",
   },
   companion: {
-    image: "/images/companion-dinner.webp",
+    image: "/images/companion-concert.webp",
     mood: "Connection",
     line: "I want to meet someone.",
-    tint: "from-[#130f18]/95 via-[#130f18]/50 to-[#b99ac7]/10",
-    label: "text-companion-highlight",
+    // Wine at the bottom, a blush of rose at the top.
+    tint: "from-companion-wine/95 via-companion-wine/45 to-companion-accent/25",
+    label: "text-companion-accent-2",
     hover: "group-hover:scale-[1.03]",
   },
 };

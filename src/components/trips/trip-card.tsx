@@ -12,7 +12,7 @@ export function TripCard({ trip }: { trip: TripSummary }) {
   const days = Math.max(0, Math.round((+new Date(trip.endDate) - +new Date(trip.startDate)) / DAY_MS)) + 1;
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground transition-[translate,box-shadow] duration-500 ease-(--ease-out) hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-24px_rgb(23_37_31/0.45)]">
+    <article className="group relative flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground transition-[translate,box-shadow] duration-500 ease-(--ease-out) hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-24px_rgb(11_57_84/0.35)]">
       <TripCover destination={trip.destination} label={`From ${trip.origin}`} className="aspect-[4/3]">
         <CompatibilityBadge value={trip.compatibility} />
       </TripCover>

@@ -74,7 +74,7 @@ export function Discover({
 /**
  * One profile at a time, moving on by itself every few seconds. It stops while
  * the pointer or keyboard focus is on it, and for good once someone takes
- * control, so a profile never slides away under a tap. Reject only sets a
+ * control, so a profile never slides away under a tap. Pass only sets a
  * profile aside for this visit: nothing is saved, so it's back after a reload.
  */
 function ProfileCarousel({ profiles }: { profiles: NearbyProfile[] }) {
@@ -134,18 +134,18 @@ function ProfileCarousel({ profiles }: { profiles: NearbyProfile[] }) {
               {/* Only the slide on show and its neighbours are drawn, so the photos of
                   everyone further along aren't all downloaded at once. */}
               {isNear(i, current, count) && <ProfileCard profile={profile} distanceKm={profile.distanceKm} />}
-              {/* Stays at the bottom of the screen while the card is taller than it. */}
-              <div className="sticky bottom-0 z-10 mt-1 grid grid-cols-2 gap-3 bg-background/95 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+              {/* Stays at the bottom of the screen (above the phone tab bar) while the card is taller than it. */}
+              <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mt-1 grid grid-cols-2 gap-3 bg-background/95 py-3 backdrop-blur md:bottom-0">
                 <Button
                   type="button"
                   variant="outline"
                   size="lg"
                   onClick={() => setList((l) => l.filter((p) => p.id !== profile.id))}
                 >
-                  <span aria-hidden>💔</span> Reject
+                  <span aria-hidden>👋</span> Pass
                 </Button>
                 <ButtonLink href={`/companion/subscribe?to=${profile.id}`} size="lg">
-                  <span aria-hidden>✅</span> Request
+                  <span aria-hidden>💌</span> Ask to chat
                 </ButtonLink>
               </div>
             </li>
